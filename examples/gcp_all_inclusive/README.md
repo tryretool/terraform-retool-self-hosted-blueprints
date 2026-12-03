@@ -4,6 +4,11 @@ Deploys a complete self-hosted Retool stack on GCP: a VPC, a GKE cluster, a
 Cloud SQL (Postgres) instance, secrets in Secret Manager, user ingress (managed
 DNS zone + certificate), and the Retool Helm release.
 
+The stack includes the Retool agent runtime (R2): the **agent sandbox**
+(`enable_agent_sandbox`) and a GCS bucket for **Remote Repository storage**
+(`enable_rr_gcs`), both already enabled in `main.tf`. Retool 4.0 and later
+require them, so there is no separate R2 setup step.
+
 See the [repository README](../../README.md) for general prerequisites and
 Terraform basics. This file covers GCP-specific setup.
 
@@ -81,7 +86,8 @@ printf '<your-license-key>' | \
   gcloud secrets create retool-<prefix>-license-key --data-file=- --replication-policy=automatic
 ```
 
-Then set it on the `gcp-retool-services` module and apply:
+Then set it on the `gcp-retool-services` module (replacing the inline
+`license_key = "MY-LICENSE-KEY"` placeholder in `main.tf`) and apply:
 
 ```hcl
 module "retool-services" {

@@ -4,6 +4,11 @@ Deploys a complete self-hosted Retool stack on Azure: a VNet (with a shared Key
 Vault), an AKS cluster, an Azure Database for PostgreSQL Flexible Server,
 secrets in Key Vault, user ingress, and the Retool Helm release.
 
+The stack includes the Retool agent runtime (R2): the **agent sandbox**
+(`enable_agent_sandbox`) and Blob storage for **Remote Repository storage**
+(`enable_rr_blob`), both already enabled in `main.tf`. Retool 4.0 and later
+require them, so there is no separate R2 setup step.
+
 See the [repository README](../../README.md) for general prerequisites and
 Terraform basics.
 
@@ -64,7 +69,8 @@ az keyvault secret set \
   --value '<your-license-key>'
 ```
 
-Then set it on the `azure-retool-services` module and apply:
+Then set it on the `azure-retool-services` module (replacing the inline
+`license_key = "MY-LICENSE-KEY"` placeholder in `main.tf`) and apply:
 
 ```hcl
 module "retool-services" {
