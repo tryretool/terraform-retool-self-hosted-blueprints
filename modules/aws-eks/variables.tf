@@ -72,6 +72,35 @@ variable "endpoint_public_access" {
   description = "Whether the EKS API server endpoint is publicly accessible. Set false for private-only clusters."
 }
 
+variable "endpoint_public_access_cidrs" {
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+  description = "CIDR blocks allowed to reach the public EKS API server endpoint. Only applies while endpoint_public_access is true. Nodes and in-cluster controllers use the private endpoint, so this list only needs the addresses of the people and CI runners that run kubectl, helm or terraform. Ignored when existing_cluster is set."
+
+  validation {
+    condition     = length(var.endpoint_public_access_cidrs) > 0 && alltrue([for c in var.endpoint_public_access_cidrs : can(cidrhost(c, 0))])
+    error_message = "endpoint_public_access_cidrs must be a non-empty list of valid CIDR blocks, e.g. [\"203.0.113.0/24\"]."
+  }
+}
+
+variable "security_group_additional_rules" {
+  type = map(object({
+    protocol                   = optional(string, "tcp")
+    from_port                  = number
+    to_port                    = number
+    type                       = optional(string, "ingress")
+    description                = optional(string)
+    cidr_blocks                = optional(list(string))
+    ipv6_cidr_blocks           = optional(list(string))
+    prefix_list_ids            = optional(list(string))
+    self                       = optional(bool)
+    source_node_security_group = optional(bool, false)
+    source_security_group_id   = optional(string)
+  }))
+  default     = {}
+  description = "Extra rules for the cluster security group, passed to the upstream EKS module. The private endpoint only accepts traffic this group allows, so add a 443 ingress rule here for VPN, bastion or CI runner networks. Ignored when existing_cluster is set."
+}
+
 variable "cluster_encryption_kms_key_arn" {
   type        = string
   default     = null
