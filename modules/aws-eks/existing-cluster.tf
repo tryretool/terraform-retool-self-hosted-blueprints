@@ -25,7 +25,9 @@ data "aws_eks_cluster" "existing" {
 # does. A cluster we did not create may not have one, so only look it up when the
 # caller did not hand us the ARN directly.
 data "aws_iam_openid_connect_provider" "existing" {
-  count = local.byo_cluster && var.existing_cluster.oidc_provider_arn == null ? 1 : 0
+  # try() because Terraform's && does not short-circuit: it evaluates
+  # var.existing_cluster.oidc_provider_arn even when existing_cluster is null.
+  count = local.byo_cluster && try(var.existing_cluster.oidc_provider_arn, null) == null ? 1 : 0
 
   url = data.aws_eks_cluster.existing[0].identity[0].oidc[0].issuer
 }
