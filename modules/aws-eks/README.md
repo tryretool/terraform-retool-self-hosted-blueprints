@@ -15,6 +15,34 @@ Alongside the cluster itself it installs the cluster-wide addons and operators a
 
 Every one of them is a **cluster-wide singleton**: each owns CRDs, admission webhooks and/or ClusterRoles whose names are fixed by the chart, so exactly one copy can exist per cluster and none of them can be installed once per Retool deployment. Each has an enable toggle so a cluster that already runs one — or manages it out of band — can be adopted without a second copy fighting over it.
 
+## Restricting access to the Kubernetes API
+
+The cluster always has a private API endpoint. Nodes, Karpenter and the other in-cluster controllers use it. The public endpoint is on by default and open to `0.0.0.0/0`, which makes the first deployment easier. Retool does not need it, so you can restrict it after the deployment is stable:
+
+* To keep the public endpoint but limit who can reach it, set `endpoint_public_access_cidrs` to your corporate, VPN and CI runner egress ranges.
+* To turn it off, set `endpoint_public_access = false`. The private endpoint only accepts traffic that the cluster security group allows, so add a 443 ingress rule for your admin networks with `security_group_additional_rules`.
+
+```hcl
+module "eks" {
+  source = "tryretool/self-hosted-blueprints/retool//modules/aws-eks"
+
+  # ...
+
+  endpoint_public_access = false
+
+  security_group_additional_rules = {
+    vpn_https = {
+      description = "Kubernetes API from the corporate VPN"
+      from_port   = 443
+      to_port     = 443
+      cidr_blocks = ["10.100.0.0/16"]
+    }
+  }
+}
+```
+
+This module installs Helm releases, so every `terraform plan` calls the Kubernetes API. Before you turn off the public endpoint, make sure the machine that runs Terraform can reach the private endpoint. For example, use a VPN-connected host, or a self-hosted CI runner in the VPC. Otherwise the change applies, but the next plan fails. GitHub-hosted runners and HCP Terraform's shared runners cannot reach a private endpoint.
+
 ## Deploying into an existing cluster
 
 Set `existing_cluster` to adopt a cluster this module did not create. No cluster, KMS key, VPC or node group is created; the cluster's attributes are read from the live cluster and only the addons and operators above are installed. Instantiate the module **once per cluster**, then deploy `aws-retool-services` + `retool-helm` + `aws-user-ingress` once per Retool instance. See [`guides/shared-clusters.md`](../../guides/shared-clusters.md) and [`examples/aws_shared_cluster`](../../examples/aws_shared_cluster).

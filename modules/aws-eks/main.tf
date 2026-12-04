@@ -46,8 +46,12 @@ module "eks" {
   endpoint_private_access = true
   endpoint_public_access  = var.endpoint_public_access
 
+  endpoint_public_access_cidrs = var.endpoint_public_access_cidrs
+
   vpc_id     = var.vpc.vpc_id
   subnet_ids = var.vpc.private_subnet_ids
+
+  security_group_additional_rules = var.security_group_additional_rules
 
   create_kms_key = false
   encryption_config = {
