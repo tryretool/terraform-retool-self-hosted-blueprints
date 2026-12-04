@@ -21,8 +21,8 @@ module "gke" {
   prefix     = local.prefix
   project_id = local.project_id
   region     = local.region
-  vpc        = module.vpc.outputs
 
+  vpc        = module.vpc.outputs
   depends_on = [module.vpc]
 }
 
@@ -33,11 +33,10 @@ module "db-main" {
   prefix     = local.prefix
   project_id = local.project_id
   region     = local.region
-  vpc        = module.vpc.outputs
 
-  db_purpose = "main"
-  tier       = "db-g1-small"
-  # db-g1-small's default max_connections is too low for the full Retool stack.
+  vpc             = module.vpc.outputs
+  db_purpose      = "main"
+  tier            = "db-g1-small"
   max_connections = 300
 
   # Cloud SQL requires the VPC peering connection (google_service_networking_connection)
@@ -56,7 +55,11 @@ module "retool-services" {
   gke        = module.gke.outputs
   db         = module.db-main.outputs
 
-  license_key = "MY-LICENSE-KEY"
+  enable_agent_sandbox = true
+  enable_rr_gcs        = true
+  license_key          = "MY-LICENSE-KEY"
+
+  depends_on = [module.gke]
 }
 
 module "user-ingress" {
@@ -79,19 +82,24 @@ module "retool" {
 
   retool_helm_name = "retool"
   # AUTOUPDATE: retool-chart 6.x.x
-  retool_helm_chart_version = "6.11.15"
+  retool_helm_chart_version = "6.14.3"
 
   db              = module.db-main.outputs
   retool_services = module.retool-services.outputs
   user_ingress    = module.user-ingress.outputs
   domain_name     = local.domain_name
 
-  retool_helm_extra_values = [yamlencode({
-    image = {
-      # AUTOUPDATE: retool-image 3.x.x-stable
-      tag = "3.334.0-stable"
-    }
-  })]
+  retool_helm_extra_values = [
+    yamlencode({
+      image = {
+        # AUTOUPDATE: retool-image 4.x.x-stable
+        tag = "4.86.2-stable"
+      }
+      podDisruptionBudget = {
+        maxUnavailable = 1
+      }
+    })
+  ]
 
   depends_on = [module.gke, module.retool-services, module.user-ingress]
 }

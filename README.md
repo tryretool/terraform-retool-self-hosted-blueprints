@@ -61,11 +61,11 @@ a single `terraform apply`.
 > which you'd use instead of the from-scratch steps below.
 
 1. **Pick an example** under [`examples/`](./examples) for your cloud. The
-   `*_all_inclusive` examples deploy the standard stack from scratch; the
-   `*_all_inclusive_r2_beta` examples additionally enable the agent sandbox and
-   Remote Repository storage; the `*_shared_cluster` examples deploy into a
-   Kubernetes cluster you already run, which is also how you put more than one
-   Retool deployment in one cluster (see
+   `*_all_inclusive` examples deploy the full stack from scratch, including the
+   agent sandbox and Remote Repository storage that Retool 4.0 and later
+   require; the `*_shared_cluster` examples deploy into a Kubernetes cluster you
+   already run, which is also how you put more than one Retool deployment in one
+   cluster (see
    [Using a shared/existing Kubernetes cluster](./guides/shared-clusters.md)).
    Each example has its own `README.md` with cloud-specific notes.
 
@@ -152,10 +152,9 @@ Differences from the Retool docs:
 
 By default the modules install the published Retool chart from
 `https://charts.retool.com`. To test an unreleased chart branch, set
-`retool_helm_chart_use_unpublished_branch` on the `retool-helm` module (the
-`*_r2_beta` examples do this with the `r2` branch). This pulls the chart from
-git, which requires the [`helm-git`](https://github.com/aslafy-z/helm-git)
-plugin:
+`retool_helm_chart_use_unpublished_branch` on the `retool-helm` module to the
+branch or git ref to test. This pulls the chart from git, which requires the
+[`helm-git`](https://github.com/aslafy-z/helm-git) plugin:
 
 ```sh
 helm plugin install https://github.com/aslafy-z/helm-git

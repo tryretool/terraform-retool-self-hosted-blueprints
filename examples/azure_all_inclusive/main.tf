@@ -12,6 +12,7 @@ locals {
   enable_https = true
 }
 
+
 module "vnet" {
   source  = "tryretool/self-hosted-blueprints/retool//modules/azure-vnet"
   version = "~> 0.5"
@@ -53,11 +54,14 @@ module "retool-services" {
   prefix              = local.prefix
   resource_group_name = local.resource_group_name
   location            = local.location
-  vnet                = module.vnet.outputs
-  aks                 = module.aks.outputs
-  db                  = module.db-main.outputs
 
-  license_key = "MY-LICENSE-KEY"
+  vnet = module.vnet.outputs
+  aks  = module.aks.outputs
+  db   = module.db-main.outputs
+
+  enable_agent_sandbox = true
+  enable_rr_blob       = true
+  license_key          = "MY-LICENSE-KEY"
 
   # Wait for the External Secrets Helm release in module.aks, so its CRDs
   # exist before this module creates the SecretStore.
@@ -87,7 +91,7 @@ module "retool" {
 
   retool_helm_name = "retool"
   # AUTOUPDATE: retool-chart 6.x.x
-  retool_helm_chart_version = "6.11.15"
+  retool_helm_chart_version = "6.14.3"
 
   db              = module.db-main.outputs
   retool_services = module.retool-services.outputs
@@ -97,8 +101,11 @@ module "retool" {
 
   retool_helm_extra_values = [yamlencode({
     image = {
-      # AUTOUPDATE: retool-image 3.x.x-stable
-      tag = "3.334.0-stable"
+      # AUTOUPDATE: retool-image 4.x.x-stable
+      tag = "4.86.2-stable"
+    }
+    podDisruptionBudget = {
+      maxUnavailable = 1
     }
   })]
 

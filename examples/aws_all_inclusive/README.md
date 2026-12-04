@@ -4,6 +4,11 @@ Deploys a complete self-hosted Retool stack on AWS: a VPC, an EKS cluster
 (with Karpenter and the ALB controller), an RDS (Postgres) instance, secrets in
 Secrets Manager, user ingress, and the Retool Helm release.
 
+The stack includes the Retool agent runtime (R2): the **agent sandbox**
+(`enable_agent_sandbox`) and an S3 bucket for **Remote Repository storage**
+(`enable_rr_s3`), both already enabled in `main.tf`. Retool 4.0 and later
+require them, so there is no separate R2 setup step.
+
 See the [repository README](../../README.md) for general prerequisites and
 Terraform basics.
 
@@ -66,8 +71,9 @@ module "retool-services" {
 }
 ```
 
-(Or — simplest but least secure — set `license_key = "..."` directly on that
-module to have Terraform create and manage the secret for you.)
+(Or — simplest but least secure — keep `license_key = "..."` set directly on
+that module, as `main.tf` does, to have Terraform create and manage the secret
+for you. Replace the `MY-LICENSE-KEY` placeholder either way.)
 
 ## Scaling
 
