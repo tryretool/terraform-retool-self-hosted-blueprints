@@ -91,7 +91,7 @@ module "retool" {
 
   retool_helm_name = "retool"
   # AUTOUPDATE: retool-chart 6.x.x
-  retool_helm_chart_version = "6.14.3"
+  retool_helm_chart_version = "6.14.5"
 
   db              = module.db-main.outputs
   retool_services = module.retool-services.outputs
@@ -102,7 +102,7 @@ module "retool" {
   retool_helm_extra_values = [yamlencode({
     image = {
       # AUTOUPDATE: retool-image 4.x.x-stable
-      tag = "4.86.2-stable"
+      tag = "4.86.3-stable"
     }
     podDisruptionBudget = {
       maxUnavailable = 1
