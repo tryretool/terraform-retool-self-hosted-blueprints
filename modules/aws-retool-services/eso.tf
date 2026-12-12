@@ -86,21 +86,40 @@ locals {
   } : null
 
   # Everything ESO is allowed to read: this module's own retool/{prefix}/*
-  # namespace, the database credentials, plus any pre-existing secrets the
-  # caller pointed us at (which live wherever their owner put them).
+  # namespace, the database credentials, and the ARNs of any pre-existing
+  # secrets the caller pointed us at.
   eso_readable_secrets = distinct(compact(concat(
     [
       "arn:aws:secretsmanager:${var.region}:${data.aws_caller_identity.current.account_id}:secret:retool/${var.prefix}/*",
       var.db.master_user_secret_arn,
-      var.encryption_key_secret_name,
-      var.jwt_secret_secret_path,
-      var.license_key_secret_path,
     ],
+    data.aws_secretsmanager_secret.encryption_key[*].arn,
+    data.aws_secretsmanager_secret.jwt_secret[*].arn,
+    data.aws_secretsmanager_secret.license_key[*].arn,
     var.extra_secret_read_arns,
   )))
 }
 
 data "aws_caller_identity" "current" {}
+
+# The *_secret_path / *_secret_name inputs accept a name or an ARN, but an IAM
+# policy Resource only accepts an ARN; look each up to get its ARN. Zero
+# instances when unset: the module generates that secret under retool/{prefix}/,
+# already covered by the wildcard above.
+data "aws_secretsmanager_secret" "encryption_key" {
+  count = var.encryption_key_secret_name != null ? 1 : 0
+  name  = var.encryption_key_secret_name
+}
+
+data "aws_secretsmanager_secret" "jwt_secret" {
+  count = var.jwt_secret_secret_path != null ? 1 : 0
+  name  = var.jwt_secret_secret_path
+}
+
+data "aws_secretsmanager_secret" "license_key" {
+  count = var.license_key_secret_path != null ? 1 : 0
+  name  = var.license_key_secret_path
+}
 
 # Read access to just this deployment's secrets. The cluster's shared External
 # Secrets Operator assumes it — selected per-deployment by spec.provider.aws.role
