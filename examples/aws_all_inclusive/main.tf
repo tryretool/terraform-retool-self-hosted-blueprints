@@ -97,7 +97,7 @@ module "user-ingress" {
   vpc = module.vpc.outputs
   eks = module.eks.outputs
 
-  depends_on = [module.retool-services, module.retool]
+  depends_on = [module.retool-services]
 }
 
 output "modules" {

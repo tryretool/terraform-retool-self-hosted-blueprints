@@ -127,5 +127,5 @@ module "user-ingress" {
   # Places the TargetGroupBinding in Retool's namespace, beside its Service.
   retool_services = module.retool-services.outputs
 
-  depends_on = [module.retool-services, module.retool]
+  depends_on = [module.retool-services]
 }

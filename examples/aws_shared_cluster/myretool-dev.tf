@@ -89,7 +89,7 @@ module "user-ingress-dev" {
   vpc = module.vpc.outputs
   eks = module.eks.outputs
 
-  depends_on = [module.retool-services-dev, module.retool-dev]
+  depends_on = [module.retool-services-dev]
 }
 
 output "dev" {
