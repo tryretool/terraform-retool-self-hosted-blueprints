@@ -86,8 +86,8 @@ locals {
   } : null
 
   # Everything ESO is allowed to read: this module's own retool/{prefix}/*
-  # namespace, the database credentials, and the ARNs of any pre-existing
-  # secrets the caller pointed us at.
+  # namespace, the database credentials, and any pre-existing secrets the
+  # caller pointed us at.
   eso_readable_secrets = distinct(compact(concat(
     [
       "arn:aws:secretsmanager:${var.region}:${data.aws_caller_identity.current.account_id}:secret:retool/${var.prefix}/*",
@@ -102,23 +102,23 @@ locals {
 
 data "aws_caller_identity" "current" {}
 
-# The *_secret_path / *_secret_name inputs accept a name or an ARN, but an IAM
-# policy Resource only accepts an ARN; look each up to get its ARN. Zero
-# instances when unset: the module generates that secret under retool/{prefix}/,
-# already covered by the wildcard above.
+# These inputs take a name or an ARN, and an IAM policy needs the ARN.
 data "aws_secretsmanager_secret" "encryption_key" {
   count = var.encryption_key_secret_name != null ? 1 : 0
-  name  = var.encryption_key_secret_name
+  arn   = startswith(var.encryption_key_secret_name, "arn:") ? var.encryption_key_secret_name : null
+  name  = startswith(var.encryption_key_secret_name, "arn:") ? null : var.encryption_key_secret_name
 }
 
 data "aws_secretsmanager_secret" "jwt_secret" {
   count = var.jwt_secret_secret_path != null ? 1 : 0
-  name  = var.jwt_secret_secret_path
+  arn   = startswith(var.jwt_secret_secret_path, "arn:") ? var.jwt_secret_secret_path : null
+  name  = startswith(var.jwt_secret_secret_path, "arn:") ? null : var.jwt_secret_secret_path
 }
 
 data "aws_secretsmanager_secret" "license_key" {
   count = var.license_key_secret_path != null ? 1 : 0
-  name  = var.license_key_secret_path
+  arn   = startswith(var.license_key_secret_path, "arn:") ? var.license_key_secret_path : null
+  name  = startswith(var.license_key_secret_path, "arn:") ? null : var.license_key_secret_path
 }
 
 # Read access to just this deployment's secrets. The cluster's shared External
