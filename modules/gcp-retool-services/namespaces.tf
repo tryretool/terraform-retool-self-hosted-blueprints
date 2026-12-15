@@ -13,4 +13,9 @@ resource "kubernetes_namespace_v1" "retool" {
   metadata {
     name = local.retool_namespace
   }
+
+  # The Retool chart gives some pods 391s to stop, past the 5m default.
+  timeouts {
+    delete = "15m"
+  }
 }
