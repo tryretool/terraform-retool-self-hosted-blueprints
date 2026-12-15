@@ -1,10 +1,14 @@
 locals {
-  outputs = {
+  # Apart from local.outputs, so callers can delegate the zone before its certificate validates.
+  zone_outputs = {
+    zone_id           = local.zone_id
+    zone_dns_name     = one(aws_route53_zone.hosted_zone[*].name)
+    zone_name         = one(aws_route53_zone.hosted_zone[*].name)
+    zone_name_servers = one(aws_route53_zone.hosted_zone[*].name_servers)
+  }
+
+  outputs = merge(local.zone_outputs, {
     ingress_mode          = "external"
-    zone_id               = local.zone_id
-    zone_dns_name         = one(aws_route53_zone.hosted_zone[*].name)
-    zone_name             = one(aws_route53_zone.hosted_zone[*].name)
-    zone_name_servers     = one(aws_route53_zone.hosted_zone[*].name_servers)
     acm_certificate_arn   = local.certificate_arn
     app_hostnames_enabled = local.app_hostnames_enabled
     apps_certificate_arn  = one(aws_acm_certificate.apps[*].arn)
@@ -16,7 +20,7 @@ locals {
     target_group_arn      = aws_lb_target_group.alb_target_group.arn
     alb_security_group_id = aws_security_group.alb.id
     https_listener_arn    = length(aws_lb_listener.https) > 0 ? aws_lb_listener.https[0].arn : null
-  }
+  })
 }
 
 output "ingress_mode" {
@@ -24,28 +28,24 @@ output "ingress_mode" {
   value       = local.outputs.ingress_mode
 }
 
-# Read the zone directly instead of through the `outputs` local: that local
-# also references the HTTPS listener and its cert validation, so a caller
-# delegating this zone from a parent zone would deadlock (delegation waits on
-# validation, validation waits on the delegation existing).
 output "zone_id" {
   description = "Route53 hosted zone ID this module writes records into: the zone it created, or hosted_zone_id when create_hosted_zone is false. Null when DNS is managed entirely outside this stack."
-  value       = local.zone_id
+  value       = local.zone_outputs.zone_id
 }
 
 output "zone_dns_name" {
-  description = "Domain name specified for the Cloud DNS zone. Null when create_hosted_zone is false."
-  value       = one(aws_route53_zone.hosted_zone[*].name)
+  description = "Domain name of the Route53 hosted zone this module created. Null when create_hosted_zone is false."
+  value       = local.zone_outputs.zone_dns_name
 }
 
 output "zone_name" {
-  description = "Name specified for the Cloud DNS zone. Null when create_hosted_zone is false."
-  value       = one(aws_route53_zone.hosted_zone[*].name)
+  description = "Name of the Route53 hosted zone this module created. Null when create_hosted_zone is false."
+  value       = local.zone_outputs.zone_name
 }
 
 output "zone_name_servers" {
   description = "Name servers of Route53 hosted zone to delegate the user domain to at the external registrar or DNS provider of parent domain. Null when create_hosted_zone is false."
-  value       = one(aws_route53_zone.hosted_zone[*].name_servers)
+  value       = local.zone_outputs.zone_name_servers
 }
 
 output "acm_certificate_arn" {
