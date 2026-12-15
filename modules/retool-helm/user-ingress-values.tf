@@ -9,8 +9,7 @@ locals {
 
   # When no user-ingress wiring is provided, default to a chart with no Ingress
   # so callers using their own ingress topology (e.g. an AWS ALB
-  # TargetGroupBinding declared after this module) don't have to remember to
-  # turn it off themselves.
+  # TargetGroupBinding) don't have to remember to turn it off themselves.
   user_ingress_values = var.user_ingress == null ? [yamlencode(local.null_user_ingress_values)] : concat(
 
     # "external": routing is handled outside the chart (e.g. AWS Load Balancer
