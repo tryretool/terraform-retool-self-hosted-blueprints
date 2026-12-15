@@ -14,6 +14,8 @@ resource "aws_secretsmanager_secret" "encryption_key" {
   count = var.encryption_key_secret_name == null ? 1 : 0
   name  = local.encryption_key_sm_path
   tags  = local.all_tags
+
+  recovery_window_in_days = var.secret_recovery_window_in_days
 }
 
 resource "aws_secretsmanager_secret_version" "encryption_key" {
@@ -30,6 +32,8 @@ resource "aws_secretsmanager_secret" "jwt_secret" {
   count = var.jwt_secret_secret_path == null ? 1 : 0
   name  = "retool/${var.prefix}/jwt-secret"
   tags  = local.all_tags
+
+  recovery_window_in_days = var.secret_recovery_window_in_days
 }
 
 resource "aws_secretsmanager_secret_version" "jwt_secret" {
@@ -61,6 +65,8 @@ moved {
 resource "aws_secretsmanager_secret" "extra_env_vars" {
   name = "retool/${var.prefix}/extra-env-vars"
   tags = local.all_tags
+
+  recovery_window_in_days = var.secret_recovery_window_in_days
 }
 
 resource "aws_secretsmanager_secret_version" "extra_env_vars" {
@@ -89,6 +95,8 @@ resource "aws_secretsmanager_secret" "agent_sandbox" {
   count = var.enable_agent_sandbox ? 1 : 0
   name  = "retool/${var.prefix}/agent-sandbox"
   tags  = local.all_tags
+
+  recovery_window_in_days = var.secret_recovery_window_in_days
 }
 
 resource "random_bytes" "agent_sandbox_encryption_key" {
@@ -117,6 +125,8 @@ resource "aws_secretsmanager_secret" "license_key" {
   count = nonsensitive(var.license_key != null) ? 1 : 0
   name  = "retool/${var.prefix}/license-key"
   tags  = local.all_tags
+
+  recovery_window_in_days = var.secret_recovery_window_in_days
 }
 
 resource "aws_secretsmanager_secret_version" "license_key" {
