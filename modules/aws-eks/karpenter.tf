@@ -188,6 +188,9 @@ locals {
 resource "kubectl_manifest" "karpenter_ec2nodeclass_default" {
   count = var.enable_karpenter ? 1 : 0
 
+  # Wait on destroy for Karpenter to clear its finalizers, before it is uninstalled.
+  wait = true
+
   # reference: https://karpenter.sh/docs/concepts/nodeclasses/
   yaml_body = yamlencode({
     apiVersion = "karpenter.k8s.aws/v1"
@@ -320,6 +323,9 @@ locals {
 
 resource "kubectl_manifest" "karpenter_nodepool_default" {
   count = var.enable_karpenter ? 1 : 0
+
+  # Wait on destroy for Karpenter to clear its finalizers, before it is uninstalled.
+  wait = true
 
   yaml_body = yamlencode({
     apiVersion = "karpenter.sh/v1" # we are on v1 now
