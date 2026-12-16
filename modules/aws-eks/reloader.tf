@@ -15,9 +15,11 @@ resource "helm_release" "reloader" {
   values = [
     yamlencode({
       reloader = {
-        reloadOnCreate   = true
-        reloadOnDelete   = true
-        syncAfterRestart = true
+        reloadOnCreate = true
+        reloadOnDelete = true
+        # A new reloader pod would otherwise treat every existing Secret and ConfigMap
+        # as created and restart each workload it hasn't reloaded yet, once for each.
+        syncAfterRestart = false
         # Watches every workload in the cluster, not just Retool's. Set false to
         # restrict it to workloads carrying the reloader.stakater.com/* annotations.
         autoReloadAll = var.reloader_auto_reload_all
