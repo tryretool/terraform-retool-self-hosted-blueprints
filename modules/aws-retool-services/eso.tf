@@ -204,7 +204,8 @@ resource "kubectl_manifest" "secret_store" {
     }
   })
 
-  depends_on = [kubernetes_namespace_v1.retool]
+  # ExternalSecrets synced before the policy is attached fail and back off for minutes.
+  depends_on = [kubernetes_namespace_v1.retool, aws_iam_role_policy_attachment.eso]
 }
 
 resource "kubectl_manifest" "external_secret" {
