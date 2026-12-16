@@ -181,3 +181,18 @@ variable "rr_s3_bucket_name" {
   default     = null
   description = "Override the name of the S3 bucket created for Retool Remote Repository storage. S3 bucket names are globally unique across all AWS accounts, so set this when the default \"retool-<prefix>-rr\" is already taken. Only used when enable_rr_s3 is true."
 }
+
+variable "secret_recovery_window_in_days" {
+  type        = number
+  default     = 30
+  nullable    = false
+  description = "Days Secrets Manager keeps the secrets this module creates after they are deleted, during which they can be restored and their names can't be reused. 0 deletes them immediately, for deployments that are recreated under the same prefix; keep a window when the database outlives the deployment, since its encryption key can't be recovered after a 0-day delete. A change takes effect once applied, so apply it before destroying."
+
+  validation {
+    condition = (
+      floor(var.secret_recovery_window_in_days) == var.secret_recovery_window_in_days
+      && (var.secret_recovery_window_in_days == 0 || (var.secret_recovery_window_in_days >= 7 && var.secret_recovery_window_in_days <= 30))
+    )
+    error_message = "secret_recovery_window_in_days must be 0 or a whole number from 7 to 30."
+  }
+}
