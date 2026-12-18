@@ -134,9 +134,12 @@ resource "kubectl_manifest" "secret_store" {
     }
   })
 
+  # ExternalSecrets synced before ESO can read the vault fail and back off for minutes.
   depends_on = [
     kubernetes_service_account_v1.eso,
     kubernetes_namespace_v1.retool,
+    azurerm_federated_identity_credential.eso,
+    azurerm_key_vault_access_policy.eso,
   ]
 }
 
@@ -167,7 +170,11 @@ resource "kubectl_manifest" "external_secret" {
     }
   })
 
-  depends_on = [kubectl_manifest.secret_store]
+  depends_on = [
+    kubectl_manifest.secret_store,
+    azurerm_key_vault_secret.encryption_key,
+    azurerm_key_vault_secret.jwt_secret,
+  ]
 }
 
 resource "kubectl_manifest" "external_secret_extra_env_vars" {
@@ -199,7 +206,10 @@ resource "kubectl_manifest" "external_secret_extra_env_vars" {
     }
   })
 
-  depends_on = [kubectl_manifest.secret_store]
+  depends_on = [
+    kubectl_manifest.secret_store,
+    azurerm_key_vault_secret.extra_env_vars,
+  ]
 }
 
 # License key ExternalSecret (conditional)
