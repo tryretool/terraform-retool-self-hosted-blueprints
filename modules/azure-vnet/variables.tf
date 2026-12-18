@@ -76,6 +76,16 @@ variable "nsg_rules" {
   ]
 }
 
+variable "appgw_ingress_cidr_blocks" {
+  type        = list(string)
+  description = <<-EOT
+    IPv4 CIDRs allowed to reach the Application Gateway subnet on ports 443 and 80.
+
+    When null (default), any Internet source is allowed.
+  EOT
+  default     = null
+}
+
 variable "tags" {
   type        = map(string)
   default     = {}
