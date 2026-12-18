@@ -101,7 +101,8 @@ resource "azurerm_network_security_group" "appgw" {
     direction                  = "Inbound"
     access                     = "Allow"
     protocol                   = "Tcp"
-    source_address_prefix      = "Internet"
+    source_address_prefix      = var.appgw_ingress_cidr_blocks == null ? "Internet" : null
+    source_address_prefixes    = var.appgw_ingress_cidr_blocks
     destination_address_prefix = "*"
     source_port_range          = "*"
     destination_port_range     = "80"
@@ -113,7 +114,8 @@ resource "azurerm_network_security_group" "appgw" {
     direction                  = "Inbound"
     access                     = "Allow"
     protocol                   = "Tcp"
-    source_address_prefix      = "Internet"
+    source_address_prefix      = var.appgw_ingress_cidr_blocks == null ? "Internet" : null
+    source_address_prefixes    = var.appgw_ingress_cidr_blocks
     destination_address_prefix = "*"
     source_port_range          = "*"
     destination_port_range     = "443"
