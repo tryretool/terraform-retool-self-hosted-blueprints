@@ -21,8 +21,9 @@ module "user-ingress" {
 The module creates a Cloud Armor security policy named `<prefix>-ingress` that
 allows those CIDRs and answers every other source with a 403. A
 `GCPBackendPolicy` attaches it to each Service the Gateway routes to: the Retool
-Service, its multiplayer and agent sandbox proxy Services, and the app hostname
-Services.
+Service, its multiplayer, agent sandbox proxy, MCP and backend-internal
+Services, and the app hostname Services. GKE attaches only the oldest
+`GCPBackendPolicy` on a Service, so these must be the only ones on them.
 
 Each policy counts against the project's Cloud Armor security policy quota.
 Leave `lb_ingress_cidr_blocks` as `null` (default) to allow any source.

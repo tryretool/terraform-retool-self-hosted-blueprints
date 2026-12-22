@@ -7,6 +7,8 @@ locals {
       var.retool_service_name,
       "${var.retool_service_name}-multiplayer-ws",
       "${var.retool_service_name}-agent-sandbox-proxy",
+      "${var.retool_service_name}-mcp",
+      "${var.retool_service_name}-backend-internal",
     ],
     [for backend in local.apps_backends : backend.name],
   ))
