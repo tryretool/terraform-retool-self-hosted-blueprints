@@ -1,7 +1,6 @@
 locals {
   outputs = {
-    # Read from the namespace so modules placing objects in it wait for it.
-    retool_namespace                 = var.create_namespace ? kubernetes_namespace_v1.retool[0].metadata[0].name : local.retool_namespace
+    retool_namespace                 = local.retool_namespace
     eso_identity_client_id           = azurerm_user_assigned_identity.eso.client_id
     eso_identity_principal_id        = azurerm_user_assigned_identity.eso.principal_id
     encryption_key_secret_name       = "encryption-key"
@@ -28,6 +27,9 @@ locals {
 output "retool_namespace" {
   description = "Namespace the Retool application and its Secrets are deployed into. Pass to retool-helm (via retool_services) and to the user-ingress module."
   value       = local.outputs.retool_namespace
+
+  # Modules placing objects in the namespace wait for it.
+  depends_on = [kubernetes_namespace_v1.retool]
 }
 
 output "secret_store_kind" {
@@ -133,4 +135,7 @@ output "deployment_template_type" {
 output "outputs" {
   value       = local.outputs
   description = "Structured retool-services outputs for composition with downstream modules."
+
+  # Modules placing objects in the namespace wait for it.
+  depends_on = [kubernetes_namespace_v1.retool]
 }
