@@ -81,3 +81,20 @@ variable "pod_tolerations" {
   default     = []
   description = "Tolerations applied to every pod this module schedules. A list of Kubernetes toleration objects. Empty = unset."
 }
+
+variable "lb_ingress_cidr_blocks" {
+  type        = list(string)
+  description = <<-EOT
+    CIDRs allowed to reach Retool through the load balancer, enforced by a
+    Cloud Armor policy on every backend the Gateway routes to. Other sources
+    get a 403.
+
+    When null (default), any source is allowed.
+  EOT
+  default     = null
+
+  validation {
+    condition     = alltrue([for cidr in coalesce(var.lb_ingress_cidr_blocks, []) : can(cidrhost(cidr, 0))])
+    error_message = "Each entry in lb_ingress_cidr_blocks must be a CIDR, such as 203.0.113.0/24."
+  }
+}
