@@ -75,7 +75,7 @@ validate: TF_PLUGIN_CACHE ?= $(CURDIR)/.terraform-plugin-cache
 # deep, so this depth-2 glob matches every module root and, because globs skip
 # dotfiles, never descends into vendored .terraform/ trees.
 validate: TF_DIRS := $(sort $(patsubst %/,%,$(dir $(wildcard examples/*/*.tf modules/*/*.tf))))
-validate: ## Run `terraform validate` in every module under examples/ and modules/ (VALIDATE_JOBS=16 concurrency default)
+validate: ## Run `terraform validate`, and `terraform test` where a module has tests/, in every module under examples/ and modules/ (VALIDATE_JOBS=16 concurrency default)
 	@mkdir -p "$(TF_PLUGIN_CACHE)"
 	@if printf '%s\n' $(TF_DIRS) \
 	  | TF="$(TF)" TF_PLUGIN_CACHE_DIR="$(TF_PLUGIN_CACHE)" \

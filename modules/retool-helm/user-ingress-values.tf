@@ -23,15 +23,22 @@ locals {
       ingress = {
         enabled = false
       }
-      httpRoute = {
-        enabled   = true
-        hostnames = local.ingress_hosts
-        parentRefs = [{
-          name        = var.user_ingress.gateway_name
-          namespace   = local.namespace
-          sectionName = var.user_ingress.gateway_section_name
-        }]
-      }
+      httpRoute = merge(
+        {
+          enabled   = true
+          hostnames = local.ingress_hosts
+          parentRefs = [{
+            name        = var.user_ingress.gateway_name
+            namespace   = local.namespace
+            sectionName = var.user_ingress.gateway_section_name
+          }]
+        },
+        var.user_ingress.security_policy_name != null ? {
+          gcpBackendPolicy = {
+            securityPolicy = var.user_ingress.security_policy_name
+          }
+        } : {},
+      )
     })] : [],
 
     # "azure-agic": render a k8s Ingress for AGIC to reconcile. The cert-manager

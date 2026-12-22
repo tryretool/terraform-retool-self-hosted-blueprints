@@ -98,6 +98,8 @@ locals {
   # Versions this can't parse, such as a git ref, pass.
   chart_version_parts        = try([for part in split(".", split("-", var.retool_helm_chart_version)[0]) : tonumber(part)], null)
   chart_supports_apps_domain = try(local.chart_version_parts[0] * 1000000 + local.chart_version_parts[1] * 1000 + local.chart_version_parts[2] >= 6013002, true)
+  # 6.14.9 is the first chart with httpRoute.gcpBackendPolicy.
+  chart_supports_gcp_backend_policy = try(local.chart_version_parts[0] * 1000000 + local.chart_version_parts[1] * 1000 + local.chart_version_parts[2] >= 6014009, true)
 
   # The ingress modules build certificates, DNS and routes for apps.<domain_name> only,
   # so a hostname set in the extra values would have none of them.
@@ -258,6 +260,12 @@ resource "helm_release" "retool" {
     precondition {
       condition     = !local.app_hostnames_enabled || var.user_ingress == null || coalesce(var.user_ingress.app_hostnames_enabled, false)
       error_message = "enable_app_hostnames on retool-services needs the user-ingress module to build the app and sandbox routes: pass retool_services = module.retool-services.outputs to the user-ingress module."
+    }
+
+    # Older charts ignore httpRoute.gcpBackendPolicy, leaving Retool open to any source.
+    precondition {
+      condition     = try(var.user_ingress.security_policy_name, null) == null || local.chart_supports_gcp_backend_policy
+      error_message = "lb_ingress_cidr_blocks on the user-ingress module needs retool_helm_chart_version 6.14.9 or later."
     }
 
     precondition {

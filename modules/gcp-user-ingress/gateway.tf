@@ -210,6 +210,24 @@ resource "helm_release" "apps_routes" {
             }
           }
         },
+        # retool-helm attaches the policy to the Services behind its own HTTPRoutes.
+        local.lb_allowlist_enabled ? [{
+          apiVersion = "networking.gke.io/v1"
+          kind       = "GCPBackendPolicy"
+          metadata = {
+            name = backend.name
+          }
+          spec = {
+            default = {
+              securityPolicy = google_compute_security_policy.ingress[0].name
+            }
+            targetRef = {
+              group = ""
+              kind  = "Service"
+              name  = backend.name
+            }
+          }
+        }] : [],
       ]
     ])
   })]

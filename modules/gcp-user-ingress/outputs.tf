@@ -10,6 +10,7 @@ locals {
     cert_map_name         = google_certificate_manager_certificate_map.main.name
     gateway_name          = "retool"
     gateway_section_name  = "https"
+    security_policy_name  = local.lb_allowlist_enabled ? google_compute_security_policy.ingress[0].name : null
   }
 }
 
@@ -61,6 +62,11 @@ output "gateway_name" {
 output "gateway_section_name" {
   description = "Listener section on the Gateway that HTTPRoutes should attach to (\"https\")."
   value       = local.outputs.gateway_section_name
+}
+
+output "security_policy_name" {
+  description = "Cloud Armor security policy that lb_ingress_cidr_blocks creates, or null. retool-helm attaches it to the Services behind the chart's HTTPRoutes."
+  value       = local.outputs.security_policy_name
 }
 
 output "outputs" {

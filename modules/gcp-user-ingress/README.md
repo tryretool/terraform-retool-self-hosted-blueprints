@@ -7,6 +7,27 @@ This is a Terraform module which provides the recommended user-facing (ingress) 
 * Creates a GKE Gateway with HTTPS listener and HTTP-to-HTTPS redirect
 * Installs [external-dns](https://github.com/kubernetes-sigs/external-dns) for automatic DNS record management
 
+### Restricting inbound access (allowlist)
+
+Use `lb_ingress_cidr_blocks` to let only approved networks reach Retool:
+
+```hcl
+module "user-ingress" {
+  # ...
+  lb_ingress_cidr_blocks = ["203.0.113.0/24", "198.51.100.10/32"]
+}
+```
+
+The module creates a Cloud Armor security policy named `<prefix>-ingress` that
+allows those CIDRs and answers every other source with a 403. It attaches the
+policy to the app hostname Services and exports its name as
+`security_policy_name`. The `retool-helm` module passes that name to the chart,
+which attaches the policy to every Service behind its HTTPRoutes; this needs
+`retool_helm_chart_version` 6.14.9 or later.
+
+Each policy counts against the project's Cloud Armor security policy quota.
+Leave `lb_ingress_cidr_blocks` as `null` (default) to allow any source.
+
 ### App hostnames
 
 When `enable_app_hostnames` is on in the `*-retool-services` module, this module

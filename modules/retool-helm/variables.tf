@@ -92,6 +92,7 @@ variable "user_ingress" {
     issuer_kind           = optional(string)
     tls_secret_name       = optional(string)
     app_hostnames_enabled = optional(bool)
+    security_policy_name  = optional(string)
   })
   default     = null
   description = "User-ingress outputs (e.g. module.user-ingress.outputs) describing how end-user traffic reaches the cluster. ingress_mode (\"targetGroupBinding\", \"httpRoute\", or \"ingress\") selects which Helm values block (ingress.* / httpRoute.* / agentSandbox.proxy.ingress.*) to render."

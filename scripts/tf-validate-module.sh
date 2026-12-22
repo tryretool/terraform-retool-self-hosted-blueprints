@@ -31,4 +31,12 @@ if ! out=$("$TF" -chdir="$dir" validate -no-color 2>&1); then
   exit 1
 fi
 
+# Tests use mock providers, so they need no cloud credentials.
+if [ -d "$dir/tests" ]; then
+  if ! out=$("$TF" -chdir="$dir" test -no-color 2>&1); then
+    printf '%s\n' "$out"
+    exit 1
+  fi
+fi
+
 # On success, print nothing, to keep logs as clean as possible.
