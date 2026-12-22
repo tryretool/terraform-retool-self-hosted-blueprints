@@ -139,6 +139,7 @@ resource "azurerm_role_assignment" "agic_appgw_contributor" {
   scope                = azurerm_application_gateway.main[0].id
   role_definition_name = "Contributor"
   principal_id         = azurerm_user_assigned_identity.agic[0].principal_id
+  principal_type       = "ServicePrincipal"
 }
 
 # AGIC needs Reader on the RG to discover resources.
@@ -148,6 +149,7 @@ resource "azurerm_role_assignment" "agic_rg_reader" {
   scope                = data.azurerm_resource_group.main.id
   role_definition_name = "Reader"
   principal_id         = azurerm_user_assigned_identity.agic[0].principal_id
+  principal_type       = "ServicePrincipal"
 
   # The resource group data source is read at apply time whenever a module this
   # one depends on has pending changes. That leaves scope unknown, which would
@@ -164,6 +166,7 @@ resource "azurerm_role_assignment" "agic_subnet_network_contributor" {
   scope                = var.vnet.appgw_subnet_id
   role_definition_name = "Network Contributor"
   principal_id         = azurerm_user_assigned_identity.agic[0].principal_id
+  principal_type       = "ServicePrincipal"
 }
 
 # AGIC is bound 1:1 to an Application Gateway, so it stays per-deployment rather
