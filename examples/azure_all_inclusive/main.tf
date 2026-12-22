@@ -82,7 +82,7 @@ module "user-ingress" {
 
   retool_services = module.retool-services.outputs
 
-  depends_on = [module.aks, module.retool-services]
+  depends_on = [module.aks]
 }
 
 module "retool" {

@@ -56,7 +56,7 @@ module "user-ingress-prod" {
 
   retool_services = module.retool-services-prod.outputs
 
-  depends_on = [module.aks, module.retool-services-prod]
+  depends_on = [module.aks]
 }
 
 module "retool-prod" {

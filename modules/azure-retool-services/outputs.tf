@@ -1,6 +1,7 @@
 locals {
   outputs = {
-    retool_namespace                 = local.retool_namespace
+    # Read from the namespace so modules placing objects in it wait for it.
+    retool_namespace                 = var.create_namespace ? kubernetes_namespace_v1.retool[0].metadata[0].name : local.retool_namespace
     eso_identity_client_id           = azurerm_user_assigned_identity.eso.client_id
     eso_identity_principal_id        = azurerm_user_assigned_identity.eso.principal_id
     encryption_key_secret_name       = "encryption-key"
