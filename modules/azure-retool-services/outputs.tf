@@ -27,6 +27,8 @@ locals {
 output "retool_namespace" {
   description = "Namespace the Retool application and its Secrets are deployed into. Pass to retool-helm (via retool_services) and to the user-ingress module."
   value       = local.outputs.retool_namespace
+
+  depends_on = [kubernetes_namespace_v1.retool]
 }
 
 output "secret_store_kind" {
@@ -132,4 +134,6 @@ output "deployment_template_type" {
 output "outputs" {
   value       = local.outputs
   description = "Structured retool-services outputs for composition with downstream modules."
+
+  depends_on = [kubernetes_namespace_v1.retool]
 }
